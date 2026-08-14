@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UFC Octagon Predictor Pro</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i data-lucide="swords" class="logo-icon"></i>
+                </div>
+                <div class="brand-info">
+                    <h1>OCTAGON</h1>
+                    <span>PREDICTOR PRO</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="predictor">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Fight Predictor</span>
+                </button>
+                <button class="nav-item" data-tab="database">
+                    <i data-lucide="users"></i>
+                    <span>Fighter Database</span>
+                </button>
+                <button class="nav-item" data-tab="training">
+                    <i data-lucide="cpu"></i>
+                    <span>Model Training</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="model-status-badge">
+                    <span class="pulse-indicator"></span>
+                    <div>
+                        <p class="status-label">Model Status</p>
+                        <p class="status-value" id="sidebar-total-fights">Loading database...</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h2 id="page-title">Fight Predictor</h2>
+                    <p id="page-subtitle">Select two fighters to compute matchup outcome probabilities</p>
+                </div>
+                <div class="header-actions">
+                    <div class="stat-badge">
+                        <i data-lucide="database"></i>
+                        <span><strong id="badge-fighter-count">0</strong> Fighters</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tab Content: Predictor -->
+            <section id="tab-predictor" class="tab-content active">
+                <div class="predictor-grid">
+                    <!-- Red Corner Fighter A -->
+                    <div class="fighter-card red-corner">
+                        <div class="corner-header">RED CORNER</div>
+                        <div class="autocomplete-container">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="fighter-a-search" class="fighter-search-input" placeholder="Type Fighter A name...">
+                            <div id="fighter-a-dropdown" class="autocomplete-dropdown hidden"></div>
+                        </div>
+                        <div id="fighter-a-details" class="fighter-details-container empty">
+                            <div class="empty-state">
+                                <i data-lucide="user" class="empty-icon"></i>
+                                <p>Search & select Red Corner Fighter</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VS Divider -->
+                    <div class="vs-divider-container">
+                        <div class="vs-glow-ring">
+                            <span>VS</span>
+                        </div>
+                        <button id="predict-btn" class="btn btn-primary btn-predict" disabled>
+                            <span>PREDICT FIGHT</span>
+                            <i data-lucide="sparkles"></i>
+                        </button>
+                        <button id="clear-btn" class="btn btn-secondary btn-clear hidden">
+                            <span>RESET</span>
+                            <i data-lucide="rotate-ccw"></i>
+                        </button>
+                    </div>
+
+                    <!-- Blue Corner Fighter B -->
+                    <div class="fighter-card blue-corner">
+                        <div class="corner-header">BLUE CORNER</div>
+                        <div class="autocomplete-container">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <input type="text" id="fighter-b-search" class="fighter-search-input" placeholder="Type Fighter B name...">
+                            <div id="fighter-b-dropdown" class="autocomplete-dropdown hidden"></div>
+                        </div>
+                        <div id="fighter-b-details" class="fighter-details-container empty">
+                            <div class="empty-state">
+                                <i data-lucide="user" class="empty-icon"></i>
+                                <p>Search & select Blue Corner Fighter</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prediction Results Dashboard -->
+                <div id="prediction-result" class="results-card hidden">
+                    <div class="results-header">
+                        <i data-lucide="award" class="award-icon"></i>
+                        <h3>Matchup Prediction Results</h3>
+                    </div>
+                    
+                    <div class="predicted-winner-banner">
+                        <p class="winner-label">PREDICTED WINNER</p>
+                        <h2 class="winner-name" id="winner-name-text">Fighter Name</h2>
+                        <div class="win-chance-badge" id="winner-percentage-badge">65% Win Probability</div>
+                    </div>
+
+                    <!-- Probability Bars -->
+                    <div class="probability-section">
+                        <div class="probability-labels">
+                            <span id="prob-label-a">Fighter A: 50%</span>
+                            <span>WIN PROBABILITY</span>
+                            <span id="prob-label-b">Fighter B: 50%</span>
+                        </div>
+                        <div class="probability-bar-container">
+                            <div id="prob-bar-red" class="prob-bar red" style="width: 50%;"></div>
+                            <div id="prob-bar-blue" class="prob-bar blue" style="width: 50%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Comparative Analytics -->
+                    <div class="comparison-section">
+                        <h4>Head-to-Head Feature Metrics</h4>
+                        <div class="comparison-list" id="comparison-stats-list">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab Content: Database -->
+            <section id="tab-database" class="tab-content">
+                <div class="database-controls">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="db-search" placeholder="Search fighters by name...">
+                    </div>
+                    <div class="filter-info">
+                        Showing <span id="db-count-showing">0</span> of <span id="db-count-total">0</span> fighters
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="fighter-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="name">Fighter Name <i data-lucide="arrow-up-down"></i></th>
+                                <th class="sortable" data-sort="age">Age <i data-lucide="arrow-up-down"></i></th>
+                                <th class="sortable" data-sort="prior_fights">Total Fights <i data-lucide="arrow-up-down"></i></th>
+                                <th class="sortable" data-sort="win_pct">Win % <i data-lucide="arrow-up-down"></i></th>
+                                <th class="sortable" data-sort="finish_rate">Finish Rate <i data-lucide="arrow-up-down"></i></th>
+                                <th class="sortable" data-sort="decision_rate">Decision Rate <i data-lucide="arrow-up-down"></i></th>
+                                <th class="sortable" data-sort="layoff_days">Layoff (Days) <i data-lucide="arrow-up-down"></i></th>
+                            </tr>
+                        </thead>
+                        <tbody id="db-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="btn btn-secondary btn-icon" id="btn-prev-page">
+                        <i data-lucide="chevron-left"></i>
+                        <span>Previous</span>
+                    </button>
+                    <span class="pagination-info" id="pagination-info-text">Page 1 of 1</span>
+                    <button class="btn btn-secondary btn-icon" id="btn-next-page">
+                        <span>Next</span>
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tab Content: Training -->
+            <section id="tab-training" class="tab-content">
+                <div class="training-grid">
+                    <!-- Left: Model Metrics and Retrain CSV -->
+                    <div class="training-card">
+                        <div class="card-header">
+                            <i data-lucide="history"></i>
+                            <h3>Upload New Fight History</h3>
+                        </div>
+                        <p class="card-description">
+                            Retrain the model by uploading a CSV file containing recent fight outcomes. 
+                            The CSV must include the headers: <code>Event_Date</code>, <code>Fighter_1</code>, <code>Fighter_2</code>, <code>Winner</code>, and <code>Method</code>.
+                        </p>
+                        
+                        <div class="upload-zone" id="upload-zone">
+                            <i data-lucide="upload-cloud" class="upload-icon"></i>
+                            <p class="upload-primary">Click to upload or drag & drop CSV file</p>
+                            <p class="upload-secondary">new_results_template.csv or custom results file</p>
+                            <input type="file" id="csv-file-input" accept=".csv" class="hidden">
+                        </div>
+                        
+                        <div class="upload-progress-container hidden" id="upload-progress-container">
+                            <div class="file-details">
+                                <i data-lucide="file-text" class="file-icon"></i>
+                                <span class="file-name" id="uploaded-file-name">filename.csv</span>
+                                <button class="btn-remove-file" id="btn-remove-file"><i data-lucide="x"></i></button>
+                            </div>
+                            <button id="btn-submit-csv" class="btn btn-primary btn-full-width">
+                                <i data-lucide="play"></i>
+                                <span>RETRAIN WITH CSV</span>
+                            </button>
+                        </div>
+                        
+                        <div class="download-template-box">
+                            <a href="/static/templates/new_results_template.csv" download class="btn-link">
+                                <i data-lucide="download"></i>
+                                <span>Download results template CSV</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right: Add Single Fight Outcome -->
+                    <div class="training-card">
+                        <div class="card-header">
+                            <i data-lucide="plus-circle"></i>
+                            <h3>Add Individual Fight Result</h3>
+                        </div>
+                        <p class="card-description">
+                            Quickly log a single fight result manually. The model will automatically process, append to the database, and trigger a complete retraining session.
+                        </p>
+                        
+                        <form id="manual-fight-form" class="manual-fight-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="form-date">Event Date</label>
+                                    <input type="date" id="form-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="form-method">Method</label>
+                                    <select id="form-method" required>
+                                        <option value="" disabled selected>Select method...</option>
+                                        <option value="KO/TKO">KO/TKO (Finish)</option>
+                                        <option value="Submission">Submission (Finish)</option>
+                                        <option value="Decision">Decision</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-fighter1">Fighter 1 (Red Corner)</label>
+                                <input type="text" id="form-fighter1" placeholder="Fighter A Name..." required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-fighter2">Fighter 2 (Blue Corner)</label>
+                                <input type="text" id="form-fighter2" placeholder="Fighter B Name..." required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="form-winner">Winner</label>
+                                <select id="form-winner" required>
+                                    <option value="" disabled selected>Select winner...</option>
+                                    <option value="fighter1">Fighter 1 (Red Corner)</option>
+                                    <option value="fighter2">Fighter 2 (Blue Corner)</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-full-width">
+                                <i data-lucide="plus"></i>
+                                <span>ADD RESULT & RETRAIN</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Training Output / Console Log -->
+                <div class="console-card">
+                    <div class="console-header">
+                        <div class="console-header-left">
+                            <span class="console-badge">SYSTEM LOG</span>
+                            <span class="console-status" id="console-status-text">Idle</span>
+                        </div>
+                        <button id="btn-clear-console" class="btn-icon-text">
+                            <i data-lucide="trash-2"></i>
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                    <div class="console-log-box" id="console-log-box">
+                        <p class="console-line system">[SYSTEM] Ready to accept new training data.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <div class="toast-content">
+            <i data-lucide="info" id="toast-icon"></i>
+            <span id="toast-message">Message text goes here.</span>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        // Initialize lucide icons on load
+        lucide.createIcons();
+    </script>
+</body>
+</html>
